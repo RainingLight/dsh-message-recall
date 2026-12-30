@@ -2,6 +2,14 @@
 
 # dsh-message-recall
 
+> ## ⚠️ 重要声明：纯属 Vibe Coding 产物，未经任何人工验证
+>
+> **本仓库的 v0.4.0（含其中全部 DSH 0.4.x 适配改动）纯属 Vibe Coding 产物，未经过任何人工验证。**
+> 代码、文档、测试与“已验证”相关描述均由 AI 生成或自动执行，**未经任何人类开发者审阅、复核、测试或确认**。自动化测试通过不等于经过人工验证。
+> 请勿将其视为生产级或安全可靠的软件；使用前请自行完整审阅代码、备份数据，并在隔离环境中测试。由此产生的任何风险与后果由使用者自行承担。
+>
+> **English:** This release is **purely vibe-coded output and has not been verified by any human**. The code, documentation, tests and any "verified" claims were produced by AI without human review, testing or approval. Review the code yourself, back up your data, and test in an isolated environment before use.
+
 > **一句话介绍：让你在 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/dsh) 里像聊天软件一样随时「修改已发送的提问和 AI 回复」「撤回提问」「让 AI 重答（重roll）」「删掉某条消息」或「截断后面的对话」，而且不用新建窗口、刷新重启也不会恢复。**
 
 > 📦 本仓库是 [kyle123740/dsh-message-recall](https://github.com/kyle123740/dsh-message-recall) 的 fork；**v0.4.0** 新增 DSH `0.4.x` 适配。

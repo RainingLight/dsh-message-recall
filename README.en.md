@@ -2,6 +2,14 @@
 
 # dsh-message-recall
 
+> ## ⚠️ Important: purely vibe-coded output, NOT human-verified
+>
+> **This repository's v0.4.0 (including all of its DSH 0.4.x compatibility work) is purely vibe-coded output and has not been verified by any human.**
+> The code, documentation, tests and any "verified" claims were produced by AI without **human review, re-testing or approval**. Passing automated tests is not the same as human verification.
+> Do not treat this as production-grade or safe software. Review the code yourself, back up your data, and test it in an isolated environment before use. You use it at your own risk.
+>
+> **中文：** 本版本纯属 Vibe Coding 产物，未经任何人工验证；自动化测试通过不等于经过人工验证。使用前请自行审阅代码、备份数据并在隔离环境测试，风险自负。
+
 > **In short: let yourself Edit any sent prompt or AI reply in place, Recall a prompt (together with its AI reply), Reroll an answer in place, Delete a single message, or Trim everything from a point onward in [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/dsh) — without forking a new session or having changes lost after a restart.**
 
 > 📦 This repository is a fork of [kyle123740/dsh-message-recall](https://github.com/kyle123740/dsh-message-recall); **v0.4.0** adds DSH `0.4.x` compatibility.
