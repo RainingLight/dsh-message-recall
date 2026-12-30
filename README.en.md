@@ -4,6 +4,8 @@
 
 > **In short: let yourself Edit any sent prompt or AI reply in place, Recall a prompt (together with its AI reply), Reroll an answer in place, Delete a single message, or Trim everything from a point onward in [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/dsh) — without forking a new session or having changes lost after a restart.**
 
+> 📦 This repository is a fork of [kyle123740/dsh-message-recall](https://github.com/kyle123740/dsh-message-recall); **v0.4.0** adds DSH `0.4.x` compatibility.
+
 Right **underneath every prompt and AI reply** (always visible, no hovering required), you get a crisp pill toolbar:
 
 ```text
@@ -34,25 +36,21 @@ AI reply / tool row [ ✎ Edit ] [ ↻ Reroll ]  |  [ 🗑 Delete ]  [ ✂ Trim 
 Run one of the commands below in DSH's built-in terminal (or any terminal with `dsh`):
 
 ```bash
-# DSH Desktop (install latest from npm)
-dsh plugin --profile desktop add @kyle123740/dsh-message-recall
+# DSH Desktop: install the v0.4.0 release from this repository (recommended)
+dsh plugin --profile desktop add github:RainingLight/dsh-message-recall#v0.4.0
 
-# Or install latest from GitHub
-dsh plugin --profile desktop add github:kyle123740/dsh-message-recall
+# Or track this repository's main branch
+dsh plugin --profile desktop add github:RainingLight/dsh-message-recall
 
 # DSH Web (swap profile to web)
-dsh plugin --profile web add @kyle123740/dsh-message-recall
+dsh plugin --profile web add github:RainingLight/dsh-message-recall#v0.4.0
 ```
 
-To pin `v0.3.2` specifically:
+> ℹ️ This fork's `v0.4.0` is distributed through GitHub Releases, not npm. The upstream npm package `@kyle123740/dsh-message-recall` is still `0.3.x` and does not include this 0.4 compatibility work, so the install commands above point at `RainingLight/dsh-message-recall`.
+>
+> The package name stays `@kyle123740/dsh-message-recall` (same as upstream, so it replaces the old plugin seamlessly); no plugin configuration change is needed when installing from GitHub.
 
-```bash
-dsh plugin --profile desktop add @kyle123740/dsh-message-recall@0.3.2
-# or
-dsh plugin --profile desktop add github:kyle123740/dsh-message-recall#v0.3.2
-```
-
-> ⚠️ **Check the scoped package name**: The bare npm package `dsh-message-recall` belongs to a different author's plugin ([Jipcon/DSH-plugins](https://github.com/Jipcon/DSH-plugins)) and is **unrelated** to this repository. This plugin is always scoped as **`@kyle123740/dsh-message-recall`** (`dsh plugin --profile desktop add @kyle123740/dsh-message-recall`).
+> ⚠️ **Check the scoped package name**: The bare npm package `dsh-message-recall` belongs to a different author's plugin ([Jipcon/DSH-plugins](https://github.com/Jipcon/DSH-plugins)) and is **unrelated** to this repository. This fork's package name stays `@kyle123740/dsh-message-recall` (same as upstream); installing the upstream npm package still gives `0.3.x`.
 
 ### Step 2: Enable it in Settings
 
@@ -66,7 +64,7 @@ Restart DSH Desktop (or restart the target profile and reload the page), and the
 
 ```bash
 # Update to latest
-dsh plugin --profile desktop add github:kyle123740/dsh-message-recall
+dsh plugin --profile desktop add github:RainingLight/dsh-message-recall
 
 # Uninstall (use the full scoped package name)
 dsh plugin --profile desktop remove @kyle123740/dsh-message-recall
@@ -80,9 +78,15 @@ Uninstalling is non-destructive: session files remain intact and previously hidd
 
 | Item | Details |
 | --- | --- |
-| **Supported range** | DSH `0.1.7`, `0.2.x`, `0.3.x` (Node `>=22.19`) |
-| **Tested on** | **DSH Desktop `0.3.0-rc.2`**, `0.3.0-rc.1`, **`0.2.2-rc.5`**, as well as `0.2.1` / `0.2.0` / `0.1.7` |
+| **Supported range** | DSH `0.1.7`, `0.2.x`, `0.3.x`, `0.4.x` (Node `>=22.19`; DSH 0.4 itself requires Node `^24.22.3` / `>=26.13.1`) |
+| **Tested on** | **DSH Desktop `0.4.0-rc.2`**, `0.3.0-rc.2`, `0.3.0-rc.1`, **`0.2.2-rc.5`**, as well as `0.2.1` / `0.2.0` / `0.1.7` |
 | **Check your version** | Run `dsh --version` |
+
+**DSH 0.4.x adaptation (v0.4.0)**
+
+- DSH 0.4 removed `InputActions.focus()`: recall still puts the prompt back into the composer, but no longer auto-focuses it. The plugin now checks that the method exists, so older hosts keep the previous auto-focus.
+- DSH 0.4's process folding renders one assistant reply as two rows — reasoning and response — and the reasoning row's `data-chat-flow-key` is a composite key. The plugin maps both rows back to the same message through `data-chat-node-key`, puts the action cluster only on the response row, and hides both rows together when the message is deleted, recalled, or trimmed.
+- Bubble and editor widths now use `--dsh-chat-bubble-max-width` and row-relative percentages, following 0.4's reset of the message-column width variables.
 
 ---
 

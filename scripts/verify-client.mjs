@@ -292,6 +292,10 @@ const styleTag = document.head.children.find((node) => node.dataset.pluginCss ==
 check("style tag installed once", styleTag !== undefined, document.head.children.length);
 const toolsRule = styleTag?.textContent.match(/\.dsh-mcr-tools\{[^}]*\}/)?.[0] ?? "";
 check("toolbar is persistently visible below messages (no opacity:0 or top:-15px)", toolsRule !== "" && !toolsRule.includes("opacity:0") && !toolsRule.includes("top:-15px"), toolsRule);
+check("message-column widths use the 0.4 bubble token, not the reset content-width variable",
+	(styleTag?.textContent ?? "").includes("--dsh-chat-bubble-max-width")
+	&& !(styleTag?.textContent ?? "").includes("var(--dsh-chat-content-width"),
+	styleTag?.textContent?.match(/\[data-chat-flow-kind=user\] > \.dsh-mcr-(?:edited|editor)[^}]*\}/g));
 api.apply(ctx);
 check("second apply did not duplicate the style tag", document.head.querySelectorAll(`style[data-plugin-css="message-recall"]`).length === 1);
 
@@ -355,6 +359,24 @@ await flush();
 check("POST /dsh-message-recall recall seq 2", calls.at(-1)?.path === "/dsh-message-recall" && calls.at(-1).body.action === "recall" && calls.at(-1).body.seq === 2 && calls.at(-1).body.sessionId === "session-x" && calls.at(-1).credentials === "same-origin", calls.at(-1));
 check("recalled text went back to the composer", inputActions.drafts.at(-1) === "把这条撤回", inputActions.drafts);
 check("cluster unpinned after the call", toolsOf(userRow).dataset.pinned === undefined);
+
+console.log("== 0.4 inputActions without focus() ==");
+{
+	const noFocusActions = {
+		drafts: [],
+		setDraft(text) {
+			this.drafts.push(text);
+		},
+	};
+	mount({ inputActions: noFocusActions });
+	const noFocusRecall = btnsOf(userRow).find((b) => b.dataset.action === "recall");
+	check("recall control is present with 0.4 input actions", noFocusRecall !== undefined);
+	noFocusRecall.click();
+	await flush();
+	check("draft is still refilled without InputActions.focus", noFocusActions.drafts.at(-1) === "把这条撤回", noFocusActions.drafts);
+	check("absent focus() does not surface a false error", userRow.querySelector(":scope > .dsh-mcr-error") === null, userRow.querySelector(":scope > .dsh-mcr-error")?.textContent);
+	mount();
+}
 
 console.log("== delete arms, then fires ==");
 const deleteButton = btnsOf(answerRow).find((b) => b.dataset.action === "delete");
@@ -650,6 +672,62 @@ console.log("== 0.2.2-rc.5 nested flow, group-key & turn-process ==");
 	eventWindow.entries = [];
 	mount();
 	check("group wrapper, turn-process and turn-tail restore when tombstones clear", grp.hidden === false && gProc.hidden === false && gTail.hidden === false && gAnswer.hidden === false);
+}
+
+console.log("== 0.4 process-folded assistant-step rows (composite flow keys) ==");
+{
+	const v4Flow = new El("div");
+	v4Flow.setAttribute("data-chat-flow", "");
+	document.body.appendChild(v4Flow);
+
+	const v4Group = new El("div");
+	v4Group.setAttribute("data-chat-group-key", JSON.stringify(["process", "k-ans-v4", null]));
+	v4Group.setAttribute("data-chat-flow-key", JSON.stringify(["process", "k-ans-v4", null]));
+	v4Group.setAttribute("data-chat-turn", "30");
+	v4Flow.appendChild(v4Group);
+
+	const v4Inner = new El("div");
+	v4Inner.setAttribute("data-chat-flow", "");
+	v4Group.appendChild(v4Inner);
+
+	const v4Reasoning = new El("div");
+	v4Reasoning.setAttribute("data-chat-flow-key", JSON.stringify(["k-ans-v4", "reasoning"]));
+	v4Reasoning.setAttribute("data-chat-node-key", "k-ans-v4");
+	v4Reasoning.setAttribute("data-chat-flow-kind", "assistant-step");
+	v4Reasoning.setAttribute("data-chat-group-part", "reasoning");
+	v4Reasoning.setAttribute("data-chat-turn", "30");
+	v4Inner.appendChild(v4Reasoning);
+
+	const v4Response = new El("div");
+	v4Response.setAttribute("data-chat-flow-key", "k-ans-v4");
+	v4Response.setAttribute("data-chat-node-key", "k-ans-v4");
+	v4Response.setAttribute("data-chat-flow-kind", "assistant-step");
+	v4Response.setAttribute("data-chat-group-part", "response");
+	v4Response.setAttribute("data-chat-turn", "30");
+	v4Flow.appendChild(v4Response);
+
+	chatNodes.set("k-ans-v4", { key: "k-ans-v4", kind: "assistant-step", anchorSeq: 3001, data: { finalNode: { seq: 3001, messageId: "m-3001" } } });
+	chatSnapshot.order = [...chatSnapshot.order, "k-ans-v4"];
+
+	mount();
+	check("composite reasoning row gets no duplicate action cluster", toolsOf(v4Reasoning) === null);
+	check("response row gets the action cluster", btnsOf(v4Response).map((node) => node.textContent).join("|") === "编辑|重roll|删除|删此后", btnsOf(v4Response).map((node) => node.textContent));
+	check("process group wrapper itself is not decorated", toolsOf(v4Group) === null);
+
+	eventWindow.entries = [tombstone(3010, { action: "delete", removed: [3001], kinds: ["assistant"], turn: 30, preview: "", truncated: false })];
+	mount();
+	check("reasoning row hides with its answer", v4Reasoning.hidden === true);
+	check("response row hides with its answer", v4Response.hidden === true);
+	check("process group hides when every member is hidden", v4Group.hidden === true && v4Group.dataset.mcrGroupHidden === "1", { hidden: v4Group.hidden, attr: v4Group.dataset.mcrGroupHidden });
+
+	eventWindow.entries = [];
+	mount();
+	check("both grouped rows restore when tombstones clear", v4Reasoning.hidden === false && v4Response.hidden === false && v4Group.hidden === false);
+	check("response row still owns the only action cluster after restore", btnsOf(v4Response).length === 4 && toolsOf(v4Reasoning) === null, btnsOf(v4Response).map((node) => node.textContent));
+
+	v4Flow.remove();
+	chatNodes.delete("k-ans-v4");
+	chatSnapshot.order = chatSnapshot.order.filter((key) => key !== "k-ans-v4");
 }
 
 console.log("== migrated legacy deleteFrom tombstone never swallows later turns ==");

@@ -1,6 +1,6 @@
 {
   "name": "@kyle123740/dsh-message-recall",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "在 DeepSeek Harness 会话中对每条消息提供编辑（就地修改提问与 AI 回复）/ 撤回（连同 AI 回复一起撤并回填输入框）/ 重roll / 删除 / 删此后，模型上下文与界面同步持久化且重启不丢失。Per-message in-place edit, recall (with linked reply removal), reroll, delete & trim for DeepSeek Harness.",
   "type": "module",
   "license": "MIT",
@@ -34,15 +34,15 @@
   "author": "kyle123740",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kyle123740/dsh-message-recall.git"
+    "url": "git+https://github.com/RainingLight/dsh-message-recall.git"
   },
   "bugs": {
-    "url": "https://github.com/kyle123740/dsh-message-recall/issues"
+    "url": "https://github.com/RainingLight/dsh-message-recall/issues"
   },
-  "homepage": "https://github.com/kyle123740/dsh-message-recall#readme",
+  "homepage": "https://github.com/RainingLight/dsh-message-recall#readme",
   "engines": {
     "node": ">=22.19",
-    "dsh": "^0.1.7-alpha.1 || >=0.2.0-alpha.1 <0.4.0-0"
+    "dsh": "^0.1.7-alpha.1 || >=0.2.0-alpha.1 <0.4.0-0 || >=0.4.0-rc.2 <0.5.0-0"
   },
   "publishConfig": {
     "access": "public"
@@ -62,8 +62,8 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-llm": "^0.1.7-alpha.1 || >=0.2.0-alpha.1 <0.4.0-0",
-    "@deepseek-ai/dsh-session": "^0.1.7-alpha.1 || >=0.2.0-alpha.1 <0.4.0-0"
+    "@deepseek-ai/dsh-llm": "^0.1.7-alpha.1 || >=0.2.0-alpha.1 <0.4.0-0 || >=0.4.0-rc.2 <0.5.0-0",
+    "@deepseek-ai/dsh-session": "^0.1.7-alpha.1 || >=0.2.0-alpha.1 <0.4.0-0 || >=0.4.0-rc.2 <0.5.0-0"
   },
   "scripts": {
     "verify": "node scripts/verify.mjs",

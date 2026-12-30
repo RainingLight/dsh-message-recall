@@ -4,6 +4,8 @@
 
 > **一句话介绍：让你在 [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/dsh) 里像聊天软件一样随时「修改已发送的提问和 AI 回复」「撤回提问」「让 AI 重答（重roll）」「删掉某条消息」或「截断后面的对话」，而且不用新建窗口、刷新重启也不会恢复。**
 
+> 📦 本仓库是 [kyle123740/dsh-message-recall](https://github.com/kyle123740/dsh-message-recall) 的 fork；**v0.4.0** 新增 DSH `0.4.x` 适配。
+
 把鼠标放到对话里的任意一条消息上（无需悬停查找），**每条消息与 AI 回复的正下方**都会直接固定显示一组清晰的胶囊按钮：
 
 ```text
@@ -34,25 +36,21 @@ AI 回复 / 工具  [ ✎ 编辑 ] [ ↻ 重roll ] |  [ 🗑 删除 ]  [ ✂ 删
 打开 DSH 内置终端（或系统终端），复制下面对应的一行命令运行：
 
 ```bash
-# DSH 桌面版（从 npm 安装最新版）
-dsh plugin --profile desktop add @kyle123740/dsh-message-recall
+# DSH 桌面版：从本仓库 v0.4.0 Release 安装（推荐）
+dsh plugin --profile desktop add github:RainingLight/dsh-message-recall#v0.4.0
 
-# 或从 GitHub 安装最新版
-dsh plugin --profile desktop add github:kyle123740/dsh-message-recall
+# 或跟随本仓库 main 分支
+dsh plugin --profile desktop add github:RainingLight/dsh-message-recall
 
-# 如果你使用的是网页版，把 desktop 改成 web
-dsh plugin --profile web add @kyle123740/dsh-message-recall
+# 网页版把 desktop 改成 web
+dsh plugin --profile web add github:RainingLight/dsh-message-recall#v0.4.0
 ```
 
-如果你想固定安装 `v0.3.2` 版本：
+> ℹ️ 本 fork 的 `v0.4.0` 通过 GitHub Release 分发，不依赖 npm。上游 npm 的 `@kyle123740/dsh-message-recall` 仍是 `0.3.x`，不包含本次 0.4 适配，因此上面的安装命令指向 `RainingLight/dsh-message-recall`。
+>
+> 包名仍保持 `@kyle123740/dsh-message-recall`（与原插件一致，便于无缝替换），从 GitHub 安装时无需改插件配置。
 
-```bash
-dsh plugin --profile desktop add @kyle123740/dsh-message-recall@0.3.2
-# 或
-dsh plugin --profile desktop add github:kyle123740/dsh-message-recall#v0.3.2
-```
-
-> ⚠️ **注意别装错包名**：npm 上有一个同名的无前缀包 `dsh-message-recall` 是其他作者的插件（[Jipcon/DSH-plugins](https://github.com/Jipcon/DSH-plugins)），与本项目**无关**。本插件全名始终带有作用域前缀 **`@kyle123740/dsh-message-recall`**（如果从 npm 安装，请务必确认安装这个全名：`dsh plugin --profile desktop add @kyle123740/dsh-message-recall`）。
+> ⚠️ **注意别装错包名**：npm 上有一个同名的无前缀包 `dsh-message-recall` 是其他作者的插件（[Jipcon/DSH-plugins](https://github.com/Jipcon/DSH-plugins)），与本项目**无关**。本 fork 的包名仍是 `@kyle123740/dsh-message-recall`（与上游一致）；在 npm 上安装上游包得到的仍是 `0.3.x`。
 
 ### 第二步：开启插件开关
 
@@ -66,7 +64,7 @@ dsh plugin --profile desktop add github:kyle123740/dsh-message-recall#v0.3.2
 
 ```bash
 # 更新到最新版本
-dsh plugin --profile desktop add github:kyle123740/dsh-message-recall
+dsh plugin --profile desktop add github:RainingLight/dsh-message-recall
 
 # 卸载插件（卸载时请使用完整包名）
 dsh plugin --profile desktop remove @kyle123740/dsh-message-recall
@@ -80,9 +78,15 @@ dsh plugin --profile desktop remove @kyle123740/dsh-message-recall
 
 | 项目 | 说明 |
 | --- | --- |
-| **兼容范围** | DSH `0.1.7`、`0.2.x`、`0.3.x`（Node `>=22.19`） |
-| **已实测通过** | **DSH 桌面版 `0.3.0-rc.2`**、`0.3.0-rc.1`、**`0.2.2-rc.5`**，以及 `0.2.1` / `0.2.0` / `0.1.7` |
+| **兼容范围** | DSH `0.1.7`、`0.2.x`、`0.3.x`、`0.4.x`（Node `>=22.19`；DSH 0.4 自身要求 Node `^24.22.3` / `>=26.13.1`） |
+| **已实测通过** | **DSH 桌面版 `0.4.0-rc.2`**、`0.3.0-rc.2`、`0.3.0-rc.1`、**`0.2.2-rc.5`**，以及 `0.2.1` / `0.2.0` / `0.1.7` |
 | **查看本机版本** | 在终端执行 `dsh --version` |
+
+**0.4.x 适配说明（v0.4.0）**
+
+- DSH 0.4 的输入区 `InputActions` 不再提供 `focus()`：撤回仍会把原文回填到输入框，但不再自动聚焦；插件在调用前做存在性检查，旧版 DSH 上保持原有的自动聚焦。
+- DSH 0.4 的过程折叠会把同一条模型回复拆成「推理」和「正文」两条渲染行（推理行的 `data-chat-flow-key` 是复合键）：插件通过 `data-chat-node-key` 把两行映射回同一条消息，只在正文行放置操作按钮，删除/撤回/删此后时两行一起隐藏。
+- 消息气泡与编辑框的宽度改用 `--dsh-chat-bubble-max-width` 与行内百分比，适配 0.4 对消息列宽度变量的重置。
 
 ---
 

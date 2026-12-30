@@ -850,8 +850,12 @@ try {
 	check("compatible with 0.3.0-rc.1", evaluatePluginCompatibility(manifest, {}, "0.3.0-rc.1") === undefined);
 	check("compatible with 0.3.0-rc.2", evaluatePluginCompatibility(manifest, {}, "0.3.0-rc.2") === undefined);
 	check("compatible with 0.3.0", evaluatePluginCompatibility(manifest, {}, "0.3.0") === undefined);
+	check("compatible with 0.4.0-rc.2", evaluatePluginCompatibility(manifest, {}, "0.4.0-rc.2") === undefined);
+	check("compatible with 0.4.0", evaluatePluginCompatibility(manifest, {}, "0.4.0") === undefined);
+	check("compatible with 0.4.9", evaluatePluginCompatibility(manifest, {}, "0.4.9") === undefined);
 	check("rejects 0.1.6", evaluatePluginCompatibility(manifest, {}, "0.1.6") !== undefined);
 	check("rejects 0.4.0-alpha.1", evaluatePluginCompatibility(manifest, {}, "0.4.0-alpha.1") !== undefined);
+	check("rejects 0.5.0-alpha.1", evaluatePluginCompatibility(manifest, {}, "0.5.0-alpha.1") !== undefined);
 } catch (error) {
 	console.log(`  skip dsh-app-boot compat check (${error.message})`);
 }
